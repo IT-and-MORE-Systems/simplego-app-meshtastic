@@ -200,15 +200,37 @@ static void test_budget(void)
             fr_run(&M, 500);
     }
     mc_budget_state_t s = mc_router_budget(&a->router);
-    char exp[96], ours[96];
-    snprintf(ours, sizeof(ours), "%s used>limit=%d limit=%u", mc_status_name(st), s.used_ms > s.limit_ms, s.limit_ms);
-    kat("EU868: send refused once the hour's 10 % is used", "transmit budget used up used>limit=1 limit=360000", ours);
     uint32_t frame_ms = mc_airtime_ms(&a->router.modem, 16u + 200u + 7u);
-    snprintf(exp, sizeof(exp), "%u", 360000u / frame_ms + 1u);
+    char exp[96], ours[96];
+    snprintf(ours, sizeof(ours), "%s used<=limit=%d limit=%u", mc_status_name(st), s.used_ms <= s.limit_ms, s.limit_ms);
+    kat("EU868: a frame that would cross 10 % of the hour is refused", "transmit budget used up used<=limit=1 limit=360000",
+        ours);
+    snprintf(exp, sizeof(exp), "%u", 360000u / frame_ms);
     snprintf(ours, sizeof(ours), "%d", sent);
     kat("frames of 223 bytes sent before the refusal", exp, ours);
-    CHECK(s.silent_minutes > 0);
-    CHECK(!s.allowed);
+    CHECK(s.used_ms + frame_ms > s.limit_ms);
+    CHECK(mc_airtime_budget(&a->router.air, M.now / 1000u, frame_ms, false).silent_minutes > 0);
+
+    /* frames queued together: their airtime is reserved, so a burst cannot cross the line either */
+    fr_medium_t m2;
+    fr_node_t c_store;
+    fr_medium_init(&m2, 1000);
+    fr_node_t *c = fr_add_node(&m2, &c_store, 0x5c000003, 53, NULL);
+    int first = 0;
+    while (first < 186) {
+        CHECK_EQ(mc_router_send_text(&c->router, MC_BROADCAST, 0, text, false, NULL), MC_OK);
+        first++;
+        for (int w = 0; w < 100 && (c->tx_count < first || c->transmitting); w++)
+            fr_run(&m2, 500);
+    }
+    int burst_ok = 0;
+    for (int i = 0; i < 4; i++)
+        burst_ok += mc_router_send_text(&c->router, MC_BROADCAST, 0, text, false, NULL) == MC_OK;
+    fr_run(&m2, 30000);
+    s = mc_router_budget(&c->router);
+    snprintf(ours, sizeof(ours), "accepted=%d used<=limit=%d", burst_ok, s.used_ms <= s.limit_ms);
+    snprintf(exp, sizeof(exp), "accepted=%u used<=limit=1", (360000u - 186u * frame_ms) / frame_ms);
+    kat("burst of 4 frames with room for 2: queued airtime is reserved", exp, ours);
     /* another node's budget is its own */
     CHECK_EQ(mc_router_send_text(&b->router, MC_BROADCAST, 0, "b is fine", false, NULL), MC_OK);
     /* an hour later the budget is free again */

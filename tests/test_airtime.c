@@ -9,17 +9,26 @@ void suite_airtime(void)
     mc_airtime_init(&a, 100); /* 10 % */
     mc_airtime_sync(&a, 1000);
 
-    /* exactly at the line is still allowed (stock refuses only above it) */
-    mc_airtime_log_tx(&a, 1000, 360000);
-    mc_budget_state_t s = mc_airtime_budget(&a, 1000, true);
-    kat("budget at exactly 360 s of 3600 s", "allowed used=360000 limit=360000",
-        s.allowed && s.used_ms == 360000 && s.limit_ms == 360000 ? "allowed used=360000 limit=360000" : "refused");
-    mc_airtime_log_tx(&a, 1001, 1);
-    s = mc_airtime_budget(&a, 1001, true);
+    /* stricter than stock: the frame itself must fit into the 360 s */
+    mc_airtime_log_tx(&a, 1000, 358000);
+    mc_budget_state_t s = mc_airtime_budget(&a, 1000, 1910, true);
+    kat("budget: 358.000 s used, frame of 1.910 s", "allowed", s.allowed ? "allowed" : "refused");
+    mc_airtime_log_tx(&a, 1000, 1000); /* 359.000 s used */
+    s = mc_airtime_budget(&a, 1000, 1910, true);
     char ours[96];
+    snprintf(ours, sizeof(ours), "%s used=%u limit=%u", s.allowed ? "allowed" : "refused", s.used_ms, s.limit_ms);
+    kat("budget: 359.000 s used, frame of 1.910 s (stock would send it)", "refused used=359000 limit=360000", ours);
+    CHECK_EQ(a.refused, 1);
+    s = mc_airtime_budget(&a, 1000, 1000, false);
+    kat("budget: a frame that ends exactly at 360 s", "allowed", s.allowed ? "allowed" : "refused");
+    mc_airtime_log_tx(&a, 1000, 1000);
+    s = mc_airtime_budget(&a, 1000, 0, false);
+    CHECK(s.allowed && s.used_ms == 360000); /* state report: at the line, nothing more fits */
+    CHECK(!mc_airtime_budget(&a, 1000, 1, false).allowed);
+    mc_airtime_log_tx(&a, 1001, 1);
+    s = mc_airtime_budget(&a, 1001, 0, true);
     snprintf(ours, sizeof(ours), "%s used=%u silent=%u", s.allowed ? "allowed" : "refused", s.used_ms, s.silent_minutes);
     kat("budget 1 ms above the line", "refused used=360001 silent=60", ours);
-    CHECK_EQ(a.refused, 1);
 
     /* the rolling hour: spread 360 s over the first minutes, the oldest minute leaves first */
     mc_airtime_init(&a, 100);
@@ -27,15 +36,15 @@ void suite_airtime(void)
     mc_airtime_sync(&a, t0);
     for (uint32_t i = 0; i < 6; i++)
         mc_airtime_log_tx(&a, t0 + i * 60u, 60001); /* 6 minutes with 60.001 s each = 360.006 s */
-    s = mc_airtime_budget(&a, t0 + 6u * 60u, false);
+    s = mc_airtime_budget(&a, t0 + 6u * 60u, 0, false);
     CHECK(!s.allowed);
     CHECK_EQ(s.silent_minutes, 54); /* the first minute leaves the window 54 minutes later */
-    s = mc_airtime_budget(&a, t0 + 59u * 60u, false);
+    s = mc_airtime_budget(&a, t0 + 59u * 60u, 0, false);
     CHECK(!s.allowed);
-    s = mc_airtime_budget(&a, t0 + 60u * 60u, false);
+    s = mc_airtime_budget(&a, t0 + 60u * 60u, 0, false);
     kat("budget after the oldest minute left the hour", "allowed", s.allowed ? "allowed" : "refused");
     CHECK_EQ(s.used_ms, 5u * 60001u);
-    s = mc_airtime_budget(&a, t0 + 3u * 3600u, false);
+    s = mc_airtime_budget(&a, t0 + 3u * 3600u, 0, false);
     CHECK_EQ(s.used_ms, 0);
 
     /* channel utilisation: six 10 s periods */
@@ -50,5 +59,5 @@ void suite_airtime(void)
 
     mc_airtime_init(&a, 0); /* no limit */
     mc_airtime_log_tx(&a, 5, 3600000);
-    CHECK(mc_airtime_budget(&a, 5, false).allowed);
+    CHECK(mc_airtime_budget(&a, 5, 1000, false).allowed);
 }
