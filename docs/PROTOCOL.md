@@ -105,13 +105,14 @@ No firmware code was copied into this repository. Paths are relative to the firm
 | slots = round(band / (spacing + 2 padding + bw)); slot = djb2(name) % slots + 1, empty name = preset name; centre = start + bw/2 + padding + (slot - 1) * width | `mc_slot_*`, `mc_djb2` | `src/mesh/RadioInterface.cpp:1151-1160`, `:1439-1476`, `:1538-1553` | yes |
 | time on air: SX126x datasheet 6.1.4, in microseconds, truncated to ms | `mc_airtime_us/ms` | `src/mesh/RadioLibInterface.h:569-626` (RadioLib `SX126x::calculateTimeOnAir`), `src/mesh/RadioInterface.cpp:837-853` | yes (both) |
 | own transmit time in 60 one-minute buckets (rolling hour), logged when a frame went out | `mc_airtime.c` | `src/airtime.cpp:35-53`, `:65-137`, `:215-226`, `src/mesh/RadioLibInterface.cpp:860-868` | |
-| a send (own or relay) is refused while the hour's share is above the duty cycle | `mc_airtime_budget`, `send_internal`, `perhaps_rebroadcast` | `src/mesh/Router.cpp:570-597`, `src/mesh/Router.h:137-140`, `src/mesh/RadioInterface.cpp:806-818` | |
+| a send (own, relay or retransmission) is checked against the duty cycle before it is queued; **stricter than stock**: refused when its airtime, plus the airtime of frames already queued, would take the hour's share above the duty cycle (stock refuses only while the share already used is above it) | `mc_airtime_budget`, `budget_allows` | `src/mesh/Router.cpp:570-597`, `src/mesh/Router.h:137-140`, `src/mesh/RadioInterface.cpp:806-818` | |
 | channel utilisation: six 10 s buckets | `mc_airtime_channel_util` | `src/airtime.cpp:162-170` | |
 
 ## Differences from stock, on purpose
 
 | Topic | Stock | mesh_core | Why |
 |---|---|---|---|
+| transmit budget | a frame is refused only while the hour's share already used is above the duty cycle (`Router.h:139`), so the last frame let through may end above it (by up to one frame, 2.2 s on LongFast) | a frame is refused when its own airtime, plus the airtime of frames already queued, would take the share above the duty cycle; no frame ever crosses it | we drive the radio ourselves and are responsible for EU868 compliance (869.40-869.65 MHz: at most 10 % per hour) |
 | OK to MQTT | user setting, often on | off unless the host turns it on | privacy default |
 | User.macaddr in NodeInfo | the device MAC | zero | no hardware identifier on air |
 | minutes until a send is allowed again | `getSilentMinutes` walks the ring as if the index were an age (the firmware notes this) | counts from the oldest minute | it is only shown to the user |

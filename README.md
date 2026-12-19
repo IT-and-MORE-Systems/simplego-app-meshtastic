@@ -24,7 +24,7 @@ SimpleGo's Meshtastic App lets the P4 drive an SX1262 LoRa module directly and s
 | Direct messages | X25519 key pairs, the shared key, AES-CCM with Meshtastic's nonce, tag and extra nonce |
 | Payloads | `Data` with text messages, reactions, NodeInfo and Routing (ACK/NAK), through Meshtastic's protobuf definitions |
 | Mesh logic | duplicate cache, flooding with hop limit, rebroadcast timing by signal quality, want_ack with retries, node list |
-| Region and preset | EU868 with LongFast: frequency slot, modem parameters, airtime per packet, the hourly transmit budget |
+| Region and preset | EU868 with LongFast: frequency slot, modem parameters, airtime per packet, the hourly transmit budget (no frame may take the hour above 10 %) |
 | Radio interface | send a frame, receive with signal values, channel activity; a fake radio for the tests |
 
 Crypto, clock, random numbers and the radio come in through small interfaces. `ports/psa` implements the crypto on the PSA Crypto API (Mbed TLS on the PC, ESP-IDF on the P4).

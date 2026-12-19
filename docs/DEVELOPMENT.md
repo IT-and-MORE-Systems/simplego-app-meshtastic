@@ -21,7 +21,7 @@ Offline: download `mbedtls-3.6.8.tar.bz2` once and pass `-DMESH_CORE_MBEDTLS_TAR
 | pki | firmware `regeneratePublicKey`, `encryptCurve25519`, `decryptCurve25519`; the stock PKI frame |
 | payload | `meshtastic` Python package encodings, and the same messages re-encoded by the firmware's nanopb code |
 | region | firmware region row, `modemPresetToParams`, slot hash, `computeSlotTimeMsec`, `getCWsize`, `computeTimeOnAirMsec`; RadioLib `SX126x::calculateTimeOnAir` |
-| airtime | the stock transmit budget rule (rolling hour, refuse above the duty cycle) |
+| airtime | the transmit budget: stock's rolling hour, with our stricter rule (a frame is refused when it would take the hour's share above the duty cycle) |
 | router | fake radio: hop limit, duplicates, relay cancel, implicit ACK, retries, PKI DMs with ACK, NodeInfo answers, budget, listen before talk, the stock frame through the receive path |
 
 ## Reference vectors
