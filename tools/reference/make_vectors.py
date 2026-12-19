@@ -297,6 +297,7 @@ def main():
 
     doc = {
         "generated_by": "tools/reference/make_vectors.py",
+        "key_notice": "Every key in this file is the published Meshtastic default channel key or one of its published short forms, a key from the firmware's published unit test test_PKC, a test key generated for this repository (tools/reference/inputs.json, marked there), or a value derived from those. None is used on air.",
         "pins": {k: {"url": v[0], "tag": v[1], "commit": v[2]} for k, v in PINS.items()},
         "meshtastic_python": py_version,
         "inputs": "tools/reference/inputs.json",
