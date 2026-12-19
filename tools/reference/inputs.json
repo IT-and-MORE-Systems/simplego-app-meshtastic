@@ -1,0 +1,25 @@
+{
+  "_comment": "Inputs for the reference vectors. Every key here is either a published Meshtastic value (marked published) or a test key generated for this repository with a CSPRNG on 2026-12-19 (marked generated-test-key). None of them is used on air. Node numbers and packet ids are random test values.",
+  "nodes": {
+    "a": "0x08e3132b",
+    "b": "0xf82be2e6"
+  },
+  "packet_ids": ["0xcaec86a5", "0x623efe11", "0x10406827", "0xbed642c9", "0xe7721614", "0xd9cf273a"],
+  "extra_nonces": ["0xb0d034b6", "0xde87a9bf"],
+  "channel_keys": {
+    "default_short": {"hex": "01", "source": "published: Meshtastic short PSK index 1 (the default key)"},
+    "default_short_2": {"hex": "02", "source": "published: Meshtastic short PSK index 2"},
+    "test16": {"hex": "77345f16ac28c0cf16f80c4a412e6db1", "source": "generated-test-key"},
+    "test32": {"hex": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786", "source": "generated-test-key"}
+  },
+  "x25519_private": {
+    "a": {"hex": "7827b899ebeb217df6960bac51e6563a29a3c8feac509308fcdc74120f510dde", "source": "generated-test-key"},
+    "b": {"hex": "17092e6aac638c389fc3ae6eee5cf0c3ad58d77ad4be3c739d3ce3c11ff1c490", "source": "generated-test-key"}
+  },
+  "texts": {
+    "short": "Hello mesh",
+    "long": "SimpleGo test message for the reference vectors. It is long enough to cross several AES blocks and checks the counter."
+  },
+  "airtime_payload_lengths": [10, 100, 230],
+  "channel_names": ["", "LongFast", "MediumFast", "Ops", "SGTest"]
+}

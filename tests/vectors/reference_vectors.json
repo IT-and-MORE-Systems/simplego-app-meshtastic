@@ -1,0 +1,1621 @@
+{
+ "generated_by": "tools/reference/make_vectors.py",
+ "pins": {
+  "firmware": {
+   "url": "https://github.com/meshtastic/firmware.git",
+   "tag": "v2.8.3.65961e2",
+   "commit": "65961e2cd524f1746e855357c1991a9d3f639892"
+  },
+  "protobufs": {
+   "url": "https://github.com/meshtastic/protobufs.git",
+   "tag": "v2.8.3",
+   "commit": "62b09edf40711fd7bd17804b2fa62ba327fcea60"
+  },
+  "crypto": {
+   "url": "https://github.com/meshtastic/Crypto.git",
+   "tag": null,
+   "commit": "9ceb213b3967246ade4394a8ba8895dddffb4366"
+  },
+  "radiolib": {
+   "url": "https://github.com/jgromes/RadioLib.git",
+   "tag": null,
+   "commit": "5878f990bdb4c95c75494a21562c0c5a49659c6f"
+  },
+  "nanopb": {
+   "url": "https://github.com/nanopb/nanopb.git",
+   "tag": "0.4.9.3",
+   "commit": "93550bb52a6216a7396d0a168a42b3a88223d811"
+  }
+ },
+ "meshtastic_python": null,
+ "inputs": "tools/reference/inputs.json",
+ "firmware_pieces": [
+  {
+   "label": "PacketHeader",
+   "file": "src/mesh/RadioInterface.h",
+   "first_line": 21,
+   "last_line": 75
+  },
+  {
+   "label": "modemPresetToParams",
+   "file": "src/mesh/MeshRadio.h",
+   "first_line": 216,
+   "last_line": 301
+  },
+  {
+   "label": "hash (frequency slot)",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 1151,
+   "last_line": 1160
+  },
+  {
+   "label": "computeTimeOnAirMsec",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 837,
+   "last_line": 853
+  },
+  {
+   "label": "getCWsize",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 884,
+   "last_line": 893
+  },
+  {
+   "label": "getTxDelayMsecWeightedWorst",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 896,
+   "last_line": 901
+  },
+  {
+   "label": "computeSlotTimeMsec",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 1595,
+   "last_line": 1610
+  },
+  {
+   "label": "encodeRadioBuffer",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 1687,
+   "last_line": 1720
+  },
+  {
+   "label": "xorHash",
+   "file": "src/mesh/Channels.cpp",
+   "first_line": 27,
+   "last_line": 33
+  },
+  {
+   "label": "Channels::hashFor",
+   "file": "src/mesh/Channels.cpp",
+   "first_line": 44,
+   "last_line": 62
+  },
+  {
+   "label": "Channels::getKey",
+   "file": "src/mesh/Channels.cpp",
+   "first_line": 252,
+   "last_line": 302
+  },
+  {
+   "label": "slot_width",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 1538,
+   "last_line": 1538
+  },
+  {
+   "label": "num_slots",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 1539,
+   "last_line": 1539
+  },
+  {
+   "label": "freq",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 1553,
+   "last_line": 1553
+  },
+  {
+   "label": "slot_from_hash",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 1471,
+   "last_line": 1471
+  },
+  {
+   "label": "header decode",
+   "file": "src/mesh/RadioLibInterface.cpp",
+   "first_line": 1021,
+   "last_line": 1032
+  },
+  {
+   "label": "ldrOptimize rule",
+   "file": "src/mesh/RadioLibInterface.h",
+   "first_line": 131,
+   "last_line": 131
+  },
+  {
+   "label": "sync word",
+   "file": "src/mesh/RadioLibInterface.h",
+   "first_line": 141,
+   "last_line": 141
+  },
+  {
+   "label": "EU_868 region row",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 154,
+   "last_line": 154
+  },
+  {
+   "label": "PROFILE_EU868",
+   "file": "src/mesh/RadioInterface.cpp",
+   "first_line": 93,
+   "last_line": 93
+  },
+  {
+   "label": "defaultpsk",
+   "file": "src/mesh/Channels.h",
+   "first_line": 170,
+   "last_line": 171
+  }
+ ],
+ "items": [
+  {
+   "kind": "payload",
+   "source": "meshtastic python package",
+   "label": "text_short",
+   "hex": "0801120a48656c6c6f206d6573684800",
+   "fields": {
+    "portnum": 1,
+    "payload_utf8": "Hello mesh",
+    "bitfield": 0
+   }
+  },
+  {
+   "kind": "payload",
+   "source": "meshtastic python package",
+   "label": "text_long",
+   "hex": "0801127653696d706c65476f2074657374206d65737361676520666f7220746865207265666572656e636520766563746f72732e204974206973206c6f6e6720656e6f75676820746f2063726f7373207365766572616c2041455320626c6f636b7320616e6420636865636b732074686520636f756e7465722e4800",
+   "fields": {
+    "portnum": 1,
+    "payload_utf8": "SimpleGo test message for the reference vectors. It is long enough to cross several AES blocks and checks the counter.",
+    "bitfield": 0
+   }
+  },
+  {
+   "kind": "payload",
+   "source": "meshtastic python package",
+   "label": "reaction",
+   "hex": "08011204f09f918d3d2768401045010000004800",
+   "fields": {
+    "portnum": 1,
+    "payload_utf8": "👍",
+    "reply_id": 272656423,
+    "emoji": 1,
+    "bitfield": 0
+   }
+  },
+  {
+   "kind": "payload",
+   "source": "meshtastic python package",
+   "label": "nodeinfo",
+   "hex": "080412460a09213038653331333262120f53696d706c65476f205465737420411a0353474128ff01422027d0eac259bfab0552e818fb085809bf079991b7db2a88574e1e9f62595b781518014802",
+   "fields": {
+    "portnum": 4,
+    "want_response": 1,
+    "bitfield": 2,
+    "user_id": "!08e3132b",
+    "long_name": "SimpleGo Test A",
+    "short_name": "SGA",
+    "hw_model": 255,
+    "public_key": "27d0eac259bfab0552e818fb085809bf079991b7db2a88574e1e9f62595b7815",
+    "user_hex": "0a09213038653331333262120f53696d706c65476f205465737420411a0353474128ff01422027d0eac259bfab0552e818fb085809bf079991b7db2a88574e1e9f62595b7815"
+   }
+  },
+  {
+   "kind": "payload",
+   "source": "meshtastic python package",
+   "label": "ack",
+   "hex": "08051202180035a586ecca4800",
+   "fields": {
+    "portnum": 5,
+    "request_id": 3404498597,
+    "error_reason": 0,
+    "routing_hex": "1800",
+    "bitfield": 0
+   }
+  },
+  {
+   "kind": "payload",
+   "source": "meshtastic python package",
+   "label": "nak_no_channel",
+   "hex": "0805120218063511fe3e624800",
+   "fields": {
+    "portnum": 5,
+    "request_id": 1648295441,
+    "error_reason": 6,
+    "routing_hex": "1806",
+    "bitfield": 0
+   }
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short",
+   "name": "",
+   "hashed_name": "LongFast",
+   "hash": 8
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "hash": 8
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "hash": 31
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "hash": 78
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "hash": 32
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short_2",
+   "name": "",
+   "hashed_name": "LongFast",
+   "hash": 11
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short_2",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "hash": 11
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short_2",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "hash": 28
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short_2",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "hash": 77
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "default_short_2",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "hash": 35
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test16",
+   "name": "",
+   "hashed_name": "LongFast",
+   "hash": 144
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test16",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "hash": 144
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test16",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "hash": 135
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test16",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "hash": 214
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test16",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "hash": 184
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test32",
+   "name": "",
+   "hashed_name": "LongFast",
+   "hash": 69
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test32",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "hash": 69
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test32",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "hash": 82
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test32",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "hash": 3
+  },
+  {
+   "kind": "channel_hash_python",
+   "source": "meshtastic.util.generate_channel_hash",
+   "key_label": "test32",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "hash": 109
+  },
+  {
+   "kind": "payload_fw",
+   "label": "text_short",
+   "hex": "0801120a48656c6c6f206d6573684800",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "payload_fw",
+   "label": "text_long",
+   "hex": "0801127653696d706c65476f2074657374206d65737361676520666f7220746865207265666572656e636520766563746f72732e204974206973206c6f6e6720656e6f75676820746f2063726f7373207365766572616c2041455320626c6f636b7320616e6420636865636b732074686520636f756e7465722e4800",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "payload_fw",
+   "label": "reaction",
+   "hex": "08011204f09f918d3d2768401045010000004800",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "payload_fw",
+   "label": "nodeinfo",
+   "hex": "0804124e0a09213038653331333262120f53696d706c65476f205465737420411a03534741220600000000000028ff01422027d0eac259bfab0552e818fb085809bf079991b7db2a88574e1e9f62595b781518014802",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "payload_fw",
+   "label": "ack",
+   "hex": "08051202180035a586ecca4800",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "payload_fw",
+   "label": "nak_no_channel",
+   "hex": "0805120218063511fe3e624800",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "",
+   "hashed_name": "LongFast",
+   "aead": 0,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 8,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "",
+   "hashed_name": "LongFast",
+   "aead": 1,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 166,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "aead": 0,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 8,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "aead": 1,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 166,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "aead": 0,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 31,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "aead": 1,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 177,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "aead": 0,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 78,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "aead": 1,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 224,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "aead": 0,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 32,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "aead": 1,
+   "psk": "01",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "hash": 142,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "",
+   "hashed_name": "LongFast",
+   "aead": 0,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 11,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "",
+   "hashed_name": "LongFast",
+   "aead": 1,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 165,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "aead": 0,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 11,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "aead": 1,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 165,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "aead": 0,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 28,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "aead": 1,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 178,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "aead": 0,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 77,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "aead": 1,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 227,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "aead": 0,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 35,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "default_short_2",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "aead": 1,
+   "psk": "02",
+   "expanded_key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "hash": 141,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "",
+   "hashed_name": "LongFast",
+   "aead": 0,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 144,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "",
+   "hashed_name": "LongFast",
+   "aead": 1,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 62,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "aead": 0,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 144,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "aead": 1,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 62,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "aead": 0,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 135,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "aead": 1,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 41,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "aead": 0,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 214,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "aead": 1,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 120,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "aead": 0,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 184,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test16",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "aead": 1,
+   "psk": "77345f16ac28c0cf16f80c4a412e6db1",
+   "expanded_key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "hash": 22,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "",
+   "hashed_name": "LongFast",
+   "aead": 0,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 69,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "",
+   "hashed_name": "LongFast",
+   "aead": 1,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 235,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "aead": 0,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 69,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "LongFast",
+   "hashed_name": "LongFast",
+   "aead": 1,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 235,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "aead": 0,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 82,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "MediumFast",
+   "hashed_name": "MediumFast",
+   "aead": 1,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 252,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "aead": 0,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 3,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "Ops",
+   "hashed_name": "Ops",
+   "aead": 1,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 173,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "aead": 0,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 109,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel",
+   "key_label": "test32",
+   "name": "SGTest",
+   "hashed_name": "SGTest",
+   "aead": 1,
+   "psk": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "expanded_key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "hash": 195,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ctr",
+   "case": "text_short/default",
+   "key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "from": 149099307,
+   "id": 3404498597,
+   "plain": "0801120a48656c6c6f206d6573684800",
+   "cipher": "2a399177ddbc605031455bede3238766",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ccm",
+   "case": "text_short/default",
+   "key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "from": 149099307,
+   "to": 4294967295,
+   "id": 3404498597,
+   "ok": 1,
+   "plain": "0801120a48656c6c6f206d6573684800",
+   "cipher": "1e103683fae97d4eb444b9ad157b43365ac3092e178287667376ef2e",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ctr",
+   "case": "text_long/default",
+   "key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "from": 149099307,
+   "id": 1648295441,
+   "plain": "0801127653696d706c65476f2074657374206d65737361676520666f7220746865207265666572656e636520766563746f72732e204974206973206c6f6e6720656e6f75676820746f2063726f7373207365766572616c2041455320626c6f636b7320616e6420636865636b732074686520636f756e7465722e4800",
+   "cipher": "fe12962c6dce5a39b46f4fb9b224389dc9c689ec831a2ffd886ab369dae5b74510e3df4c9188646a8adb0d327b799213461f0d30ddb18300ca5435dc718d37375c8d9bd142e162d9fa9325a6bad027ed8f0a44dff43cf8b39e9cb9052b83a21c8a4802c512511b3a302637f247d8b7c840b0690792179f0a8a96b376",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ccm",
+   "case": "text_long/default",
+   "key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "from": 149099307,
+   "to": 4294967295,
+   "id": 1648295441,
+   "ok": 1,
+   "plain": "0801127653696d706c65476f2074657374206d65737361676520666f7220746865207265666572656e636520766563746f72732e204974206973206c6f6e6720656e6f75676820746f2063726f7373207365766572616c2041455320626c6f636b7320616e6420636865636b732074686520636f756e7465722e4800",
+   "cipher": "683b27657581f7cd5926033e9994719a1ebc991b01972674e3adaaa83db40e258ad24d9b6516857f0f972d29a09c7964ac5c0eb0ce612c8494b0915dc09ca2555e62fd507e7e10e725cdc16f0d954b4e7a2ed5af902738e8fb38cfeb4abfe5492d9d3b07e06eccfddd9c2a3e0f51e281204eba46c9ca97e9dc32cb382b208493b523325fca3e78ff",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ctr",
+   "case": "reaction/test16",
+   "key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "from": 4163625702,
+   "id": 272656423,
+   "plain": "08011204f09f918d3d2768401045010000004800",
+   "cipher": "42d87ce09f6b1dba8f62ff271d3fd56dbfc24138",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ccm",
+   "case": "reaction/test16",
+   "key": "77345f16ac28c0cf16f80c4a412e6db1",
+   "from": 4163625702,
+   "to": 4294967295,
+   "id": 272656423,
+   "ok": 1,
+   "plain": "08011204f09f918d3d2768401045010000004800",
+   "cipher": "c1259dfaf65d298829fd624f4104b37cf72a99bed3b7039cec4f021eb26eb2c4",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ctr",
+   "case": "nodeinfo/default",
+   "key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "from": 149099307,
+   "id": 3201712841,
+   "plain": "080412460a09213038653331333262120f53696d706c65476f205465737420411a0353474128ff01422027d0eac259bfab0552e818fb085809bf079991b7db2a88574e1e9f62595b781518014802",
+   "cipher": "de7d7442c08695d46065d84be3e3fcaec35b9d7e40bf34e84e38bb5e4a2b48002811754ede7eab4c74b0a3581ce8386b52c3190392e41bef9a00f73e83735cec7cbce33fda33c56ec0f2fb830145",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ccm",
+   "case": "nodeinfo/default",
+   "key": "d4f1bb3a20290759f0bcffabcf4e6901",
+   "from": 149099307,
+   "to": 4294967295,
+   "id": 3201712841,
+   "ok": 1,
+   "plain": "080412460a09213038653331333262120f53696d706c65476f205465737420411a0353474128ff01422027d0eac259bfab0552e818fb085809bf079991b7db2a88574e1e9f62595b781518014802",
+   "cipher": "6f2eb8daf61cb664c1ce6cf190c924e8945d1836fee61d4b272587c9afb5f99979ac41cc5ab091c47f72265494ba319cf9f2b083b9537782490ffd53bd9dc2afab2b149391391f2f6ebb3a669a53b95abb0bbddc401cd9bd6b00",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ctr",
+   "case": "text_long/test32",
+   "key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "from": 4163625702,
+   "id": 3883013652,
+   "plain": "0801127653696d706c65476f2074657374206d65737361676520666f7220746865207265666572656e636520766563746f72732e204974206973206c6f6e6720656e6f75676820746f2063726f7373207365766572616c2041455320626c6f636b7320616e6420636865636b732074686520636f756e7465722e4800",
+   "cipher": "8ffb93492a02277117d0cb9b5e4286c8c88224c28fad6b37c6b9be0270578f779e22878b074d6f034bcc61fc5124a52e61bd2b91b6422cc36d90f2ce9c63028b0895c7e468a1ad6a75f32554a55e4706fc06c8e5b7e03297905e9a71943c53f3158edbcd2c9689075d4d361e0429775f0573c808f8d85d97a5f0e6f4",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ccm",
+   "case": "text_long/test32",
+   "key": "f96560f7f27b8594fc47d49a13738ab4211f5e5383a9011b2ba5e001e7fd8786",
+   "from": 4163625702,
+   "to": 149099307,
+   "id": 3883013652,
+   "ok": 1,
+   "plain": "0801127653696d706c65476f2074657374206d65737361676520666f7220746865207265666572656e636520766563746f72732e204974206973206c6f6e6720656e6f75676820746f2063726f7373207365766572616c2041455320626c6f636b7320616e6420636865636b732074686520636f756e7465722e4800",
+   "cipher": "f7f12f8d72e6253b36cf1a179d0af84232e32557c9bf157603109d3e49dcb7877efb3df71d70a9365ec0e5f60f79714203e56271e7ebebc82fe8c88d05cef265347fb5e79ec2422ef841ee76dc908622510e89dd31ff3a62fe35602ca1b1c2d2970db639f2354a37a9274e4b3aa4238b42944087b234f440ea777991a8aa51f6e356f85ca144a6ea",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ctr",
+   "case": "ack/default_2",
+   "key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "from": 4163625702,
+   "id": 3654231866,
+   "plain": "08051202180035a586ecca4800",
+   "cipher": "6bcf910582e289622f877b1117",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "channel_ccm",
+   "case": "ack/default_2",
+   "key": "d4f1bb3a20290759f0bcffabcf4e6902",
+   "from": 4163625702,
+   "to": 149099307,
+   "id": 3654231866,
+   "ok": 1,
+   "plain": "08051202180035a586ecca4800",
+   "cipher": "f9a03d8cc70d45cd2d5986b37abf390fa822a572939ac41cbf",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "pki",
+   "case": "a_to_b/text_short",
+   "sender_private_clamped": "7827b899ebeb217df6960bac51e6563a29a3c8feac509308fcdc74120f510d5e",
+   "sender_public": "27d0eac259bfab0552e818fb085809bf079991b7db2a88574e1e9f62595b7815",
+   "recipient_private_clamped": "10092e6aac638c389fc3ae6eee5cf0c3ad58d77ad4be3c739d3ce3c11ff1c450",
+   "recipient_public": "c623b219a5346bd3ace45ef473ff45d6edf2d747fad0c605a54592a5e281ca4d",
+   "shared_key": "f25771e711bbebf863ec9053455c098524912091e73bcfbc031ef01bd38f48eb",
+   "nonce13": "c942d6beb634d0b02b13e30800",
+   "from": 149099307,
+   "to": 4163625702,
+   "id": 3201712841,
+   "extra_nonce": 2966434998,
+   "ok": 1,
+   "plain": "0801120a48656c6c6f206d6573684800",
+   "cipher": "b46fd0936d24c184e0f3bfb569d9b6b5072ca0190104b36ab634d0b0",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "pki",
+   "case": "b_to_a/text_long",
+   "sender_private_clamped": "10092e6aac638c389fc3ae6eee5cf0c3ad58d77ad4be3c739d3ce3c11ff1c450",
+   "sender_public": "c623b219a5346bd3ace45ef473ff45d6edf2d747fad0c605a54592a5e281ca4d",
+   "recipient_private_clamped": "7827b899ebeb217df6960bac51e6563a29a3c8feac509308fcdc74120f510d5e",
+   "recipient_public": "27d0eac259bfab0552e818fb085809bf079991b7db2a88574e1e9f62595b7815",
+   "shared_key": "f25771e711bbebf863ec9053455c098524912091e73bcfbc031ef01bd38f48eb",
+   "nonce13": "141672e7bfa987dee6e22bf800",
+   "from": 4163625702,
+   "to": 149099307,
+   "id": 3883013652,
+   "extra_nonce": 3733432767,
+   "ok": 1,
+   "plain": "0801127653696d706c65476f2074657374206d65737361676520666f7220746865207265666572656e636520766563746f72732e204974206973206c6f6e6720656e6f75676820746f2063726f7373207365766572616c2041455320626c6f636b7320616e6420636865636b732074686520636f756e7465722e4800",
+   "cipher": "8c6999c5bc9e2df018d149e6851a4cf86ecae6dd1318335284afbf774f78b140c99d22673976a59af737695c417369877eb89a6f70a50de098c6050dba1abb5a6b908bb9411997992ce2c22d809f77aa6214eb4a31ce2526b3d13c382e15af379446c28a4d71e77217ca749b69ee5866d4557d83de4e525a7ac80e23b1aaff13388b00f4bfa987de",
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "header",
+   "case": "broadcast_hop3",
+   "from": 149099307,
+   "to": 4294967295,
+   "id": 3404498597,
+   "channel": 8,
+   "next_hop": 0,
+   "relay_node": 43,
+   "hop_limit": 3,
+   "hop_start": 3,
+   "want_ack": 0,
+   "via_mqtt": 0,
+   "frame": "ffffffff2b13e308a586ecca6308002bdeadbeef",
+   "dec_hop_limit": 3,
+   "dec_hop_start": 3,
+   "dec_want_ack": 0,
+   "dec_via_mqtt": 0,
+   "dec_next_hop": 0,
+   "dec_relay_node": 43,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "header",
+   "case": "dm_want_ack",
+   "from": 4163625702,
+   "to": 149099307,
+   "id": 1648295441,
+   "channel": 0,
+   "next_hop": 0,
+   "relay_node": 230,
+   "hop_limit": 3,
+   "hop_start": 3,
+   "want_ack": 1,
+   "via_mqtt": 0,
+   "frame": "2b13e308e6e22bf811fe3e626b0000e6deadbeef",
+   "dec_hop_limit": 3,
+   "dec_hop_start": 3,
+   "dec_want_ack": 1,
+   "dec_via_mqtt": 0,
+   "dec_next_hop": 0,
+   "dec_relay_node": 230,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "header",
+   "case": "relayed_hop1_of_7",
+   "from": 149099307,
+   "to": 4163625702,
+   "id": 272656423,
+   "channel": 85,
+   "next_hop": 230,
+   "relay_node": 19,
+   "hop_limit": 1,
+   "hop_start": 7,
+   "want_ack": 1,
+   "via_mqtt": 1,
+   "frame": "e6e22bf82b13e30827684010f955e613deadbeef",
+   "dec_hop_limit": 1,
+   "dec_hop_start": 7,
+   "dec_want_ack": 1,
+   "dec_via_mqtt": 1,
+   "dec_next_hop": 230,
+   "dec_relay_node": 19,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "header",
+   "case": "legacy_no_hop_start",
+   "from": 4163625702,
+   "to": 4294967295,
+   "id": 3201712841,
+   "channel": 8,
+   "next_hop": 18,
+   "relay_node": 52,
+   "hop_limit": 2,
+   "hop_start": 0,
+   "want_ack": 0,
+   "via_mqtt": 0,
+   "frame": "ffffffffe6e22bf8c942d6be02081234deadbeef",
+   "dec_hop_limit": 2,
+   "dec_hop_start": 0,
+   "dec_want_ack": 0,
+   "dec_via_mqtt": 0,
+   "dec_next_hop": 0,
+   "dec_relay_node": 0,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "header",
+   "case": "zero_hops_left",
+   "from": 149099307,
+   "to": 4294967295,
+   "id": 3883013652,
+   "channel": 255,
+   "next_hop": 0,
+   "relay_node": 43,
+   "hop_limit": 0,
+   "hop_start": 5,
+   "want_ack": 0,
+   "via_mqtt": 0,
+   "frame": "ffffffff2b13e308141672e7a0ff002bdeadbeef",
+   "dec_hop_limit": 0,
+   "dec_hop_start": 5,
+   "dec_want_ack": 0,
+   "dec_via_mqtt": 0,
+   "dec_next_hop": 0,
+   "dec_relay_node": 43,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "slot",
+   "region": "EU_868",
+   "preset": "LONG_FAST",
+   "hashed_name": "LongFast",
+   "djb2": 130429955,
+   "num_slots": 1,
+   "slot": 1,
+   "freq_mhz": 869.525024,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "slot",
+   "region": "EU_868",
+   "preset": "LONG_FAST",
+   "hashed_name": "LongFast",
+   "djb2": 130429955,
+   "num_slots": 1,
+   "slot": 1,
+   "freq_mhz": 869.525024,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "slot",
+   "region": "EU_868",
+   "preset": "LONG_FAST",
+   "hashed_name": "MediumFast",
+   "djb2": 1461075348,
+   "num_slots": 1,
+   "slot": 1,
+   "freq_mhz": 869.525024,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "slot",
+   "region": "EU_868",
+   "preset": "LONG_FAST",
+   "hashed_name": "Ops",
+   "djb2": 193466839,
+   "num_slots": 1,
+   "slot": 1,
+   "freq_mhz": 869.525024,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "slot",
+   "region": "EU_868",
+   "preset": "LONG_FAST",
+   "hashed_name": "SGTest",
+   "djb2": 3467626879,
+   "num_slots": 1,
+   "slot": 1,
+   "freq_mhz": 869.525024,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "preset",
+   "region": "EU_868",
+   "preset": "LONG_FAST",
+   "bw_khz": 250.0,
+   "sf": 11,
+   "cr": 5,
+   "preamble": 16,
+   "slot_time_ms": 44,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "airtime_fw_formula",
+   "pl": 10,
+   "ms": 313,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "airtime_fw_formula",
+   "pl": 100,
+   "ms": 1009,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "airtime_fw_formula",
+   "pl": 230,
+   "ms": 1951,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "airtime_fw_formula",
+   "pl": 16,
+   "ms": 354,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "airtime_fw_formula",
+   "pl": 255,
+   "ms": 2156,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -25,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -24,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -23,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -22,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -21,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -20,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -19,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -18,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -17,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -16,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -15,
+   "cw": 3,
+   "worst_ms": 1056,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -14,
+   "cw": 4,
+   "worst_ms": 1408,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -13,
+   "cw": 4,
+   "worst_ms": 1408,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -12,
+   "cw": 4,
+   "worst_ms": 1408,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -11,
+   "cw": 4,
+   "worst_ms": 1408,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -10,
+   "cw": 4,
+   "worst_ms": 1408,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -9,
+   "cw": 4,
+   "worst_ms": 1408,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -8,
+   "cw": 5,
+   "worst_ms": 2112,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -7,
+   "cw": 5,
+   "worst_ms": 2112,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -6,
+   "cw": 5,
+   "worst_ms": 2112,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -5,
+   "cw": 5,
+   "worst_ms": 2112,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -4,
+   "cw": 5,
+   "worst_ms": 2112,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -3,
+   "cw": 5,
+   "worst_ms": 2112,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -2,
+   "cw": 6,
+   "worst_ms": 3520,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -1,
+   "cw": 6,
+   "worst_ms": 3520,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 0,
+   "cw": 6,
+   "worst_ms": 3520,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 1,
+   "cw": 6,
+   "worst_ms": 3520,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 2,
+   "cw": 6,
+   "worst_ms": 3520,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 3,
+   "cw": 6,
+   "worst_ms": 3520,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 4,
+   "cw": 7,
+   "worst_ms": 6336,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 5,
+   "cw": 7,
+   "worst_ms": 6336,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 6,
+   "cw": 7,
+   "worst_ms": 6336,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 7,
+   "cw": 7,
+   "worst_ms": 6336,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 8,
+   "cw": 7,
+   "worst_ms": 6336,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 9,
+   "cw": 7,
+   "worst_ms": 6336,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 10,
+   "cw": 8,
+   "worst_ms": 11968,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 11,
+   "cw": 8,
+   "worst_ms": 11968,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 12,
+   "cw": 8,
+   "worst_ms": 11968,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 13,
+   "cw": 8,
+   "worst_ms": 11968,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 14,
+   "cw": 8,
+   "worst_ms": 11968,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 15,
+   "cw": 8,
+   "worst_ms": 11968,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -7.25,
+   "cw": 5,
+   "worst_ms": 2112,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": -0.5,
+   "cw": 6,
+   "worst_ms": 3520,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 0.5,
+   "cw": 6,
+   "worst_ms": 3520,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "cw",
+   "snr": 6.75,
+   "cw": 7,
+   "worst_ms": 6336,
+   "source": "firmware code on PC (harness.cpp)"
+  },
+  {
+   "kind": "airtime_radiolib_sx126x",
+   "pl": 10,
+   "us": 313344,
+   "ms": 313,
+   "source": "RadioLib SX126x::calculateTimeOnAir (firmware's pinned commit)"
+  },
+  {
+   "kind": "airtime_radiolib_sx126x",
+   "pl": 100,
+   "us": 1009664,
+   "ms": 1009,
+   "source": "RadioLib SX126x::calculateTimeOnAir (firmware's pinned commit)"
+  },
+  {
+   "kind": "airtime_radiolib_sx126x",
+   "pl": 230,
+   "us": 1951744,
+   "ms": 1951,
+   "source": "RadioLib SX126x::calculateTimeOnAir (firmware's pinned commit)"
+  },
+  {
+   "kind": "airtime_radiolib_sx126x",
+   "pl": 16,
+   "us": 354304,
+   "ms": 354,
+   "source": "RadioLib SX126x::calculateTimeOnAir (firmware's pinned commit)"
+  },
+  {
+   "kind": "airtime_radiolib_sx126x",
+   "pl": 255,
+   "us": 2156544,
+   "ms": 2156,
+   "source": "RadioLib SX126x::calculateTimeOnAir (firmware's pinned commit)"
+  },
+  {
+   "kind": "published_pki",
+   "source": "firmware test/test_crypto/test_main.cpp:151-191 (test_PKC)",
+   "sender_public": "db18fc50eea47f00251cb784819a3cf5fc361882597f589f0d7ff820e8064457",
+   "recipient_private": "a00330633e63522f8a4d81ec6d9d1e6617f6c8ffd3a4c698229537d44e522277",
+   "shared_key_prefix": "777b1545c9d6f9a2",
+   "plain": "08011204746573744800",
+   "frame": "8c646d7a2909000062d6b2136b00000040df24abfcc30a17a3d9046726099e796a1c036a792b",
+   "nonce13": "62d6b213036a792b2909000000",
+   "from": 2345,
+   "id": 330487394
+  },
+  {
+   "kind": "region",
+   "source": "firmware src/mesh/RadioInterface.cpp EU_868 row",
+   "region": "EU_868",
+   "freq_start": 869.4,
+   "freq_end": 869.65,
+   "duty_cycle_percent": 10.0,
+   "power_limit_dbm": 27
+  }
+ ]
+}
