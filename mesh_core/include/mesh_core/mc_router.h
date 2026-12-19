@@ -5,8 +5,9 @@
  *
  *   receive:  header -> duplicate cache -> PKI or channel decryption -> node list -> ACK/NAK
  *             -> event to the App -> rebroadcast if hops are left
- *   send:     transmit budget -> Data encode -> PKI (direct message, key known) or channel
- *             encryption -> queue with a random contention delay
+ *   send:     Data encode -> PKI (direct message, key known) or channel encryption -> transmit
+ *             budget (the frame, with all frames already queued, must fit into the hour's duty
+ *             cycle share; stricter than stock) -> queue with a random contention delay
  *   relay:    the received ciphertext unchanged, hop_limit - 1, relay_node = us, delay weighted by
  *             SNR (a weak signal relays sooner); cancelled when another node relays first
  *   want_ack: retransmitted (direct message: 5 attempts, broadcast: 3) until an ACK, an implicit
@@ -182,7 +183,7 @@ void mc_router_tx_done(mc_router_t *r, bool ok);
  * again (at most 1000). */
 uint32_t mc_router_poll(mc_router_t *r);
 
-/* Transmit budget for the module state page. */
+/* Transmit budget for the module state page (allowed = the share used is within the limit). */
 mc_budget_state_t mc_router_budget(mc_router_t *r);
 
 /* Retransmission timeout for a frame of `frame_len` bytes (stock getRetransmissionMsec). */

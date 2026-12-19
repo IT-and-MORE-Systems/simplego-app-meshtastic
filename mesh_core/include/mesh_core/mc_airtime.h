@@ -3,10 +3,11 @@
  *
  * mesh_core: airtime accounting and the transmit budget, as stock Meshtastic keeps them.
  *
- *   transmit budget: own transmit time in 60 one-minute buckets (a rolling hour). A send is refused
- *     while the hour's share is above the region's duty cycle (EU868: 10 %, i.e. 360 s per hour).
- *     Like stock, the check happens before a frame is queued, so the last frame that is let through
- *     may end a little above the line; the next one is refused.
+ *   transmit budget: own transmit time in 60 one-minute buckets (a rolling hour). A frame is refused
+ *     when its own airtime would take the hour's share above the region's duty cycle (EU868: 10 %,
+ *     i.e. 360 s per hour). Stricter than stock on purpose: stock checks only the share already used,
+ *     so its last frame may end above the line. We are responsible for EU868 compliance, so no frame
+ *     may cross it (docs/PROTOCOL.md, deliberate differences).
  *   channel utilisation: every frame heard or sent, in six 10 second buckets (a rolling minute);
  *     it sizes the contention window of our own sends.
  * Time is seconds since start of the monotonic clock, as stock uses uptime seconds.
@@ -48,14 +49,15 @@ float mc_airtime_tx_percent(mc_airtime_t *a, uint32_t now_sec);
 float mc_airtime_channel_util(mc_airtime_t *a, uint32_t now_sec);
 
 typedef struct mc_budget_state {
-    bool allowed;
+    bool allowed;           /* a frame of `frame_ms` fits: used_ms + frame_ms <= limit_ms */
     uint32_t used_ms;       /* own transmit time in the rolling hour */
     uint32_t limit_ms;      /* duty cycle share of an hour (EU868: 360000) */
-    uint8_t silent_minutes; /* if refused: minutes until a send is allowed again (stock estimate) */
+    uint8_t silent_minutes; /* if refused: minutes until such a frame fits again */
 } mc_budget_state_t;
 
-/* The transmit budget check that stock Router::send() makes. Counts a refusal when `count`. */
-mc_budget_state_t mc_airtime_budget(mc_airtime_t *a, uint32_t now_sec, bool count);
+/* The transmit budget check before a frame of `frame_ms` airtime is queued (0 = only report the
+ * state). Counts a refusal when `count`. */
+mc_budget_state_t mc_airtime_budget(mc_airtime_t *a, uint32_t now_sec, uint32_t frame_ms, bool count);
 
 #ifdef __cplusplus
 }

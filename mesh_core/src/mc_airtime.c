@@ -76,7 +76,7 @@ float mc_airtime_channel_util(mc_airtime_t *a, uint32_t now_sec)
     return ((float)sum / (float)(MC_CHUTIL_PERIODS * 10u * 1000u)) * 100.0f;
 }
 
-mc_budget_state_t mc_airtime_budget(mc_airtime_t *a, uint32_t now_sec, bool count)
+mc_budget_state_t mc_airtime_budget(mc_airtime_t *a, uint32_t now_sec, uint32_t frame_ms, bool count)
 {
     mc_budget_state_t s = {true, 0, 0, 0};
     s.used_ms = mc_airtime_tx_hour_ms(a, now_sec);
@@ -85,18 +85,16 @@ mc_budget_state_t mc_airtime_budget(mc_airtime_t *a, uint32_t now_sec, bool coun
         return s;
     }
     s.limit_ms = (uint32_t)((uint64_t)MS_PER_HOUR * a->duty_cycle_permille / 1000u);
-    float duty_percent = (float)a->duty_cycle_permille / 10.0f;
-    float used_percent = ((float)s.used_ms / (float)MS_PER_HOUR) * 100.0f;
-    /* stock: allowed unless the hour's share is above the duty cycle */
-    s.allowed = !(used_percent > duty_percent);
+    /* stricter than stock: this frame must fit, not only the share already used */
+    s.allowed = (uint64_t)s.used_ms + frame_ms <= s.limit_ms;
     if (!s.allowed) {
-        /* Minutes until enough of the oldest minutes have left the window. */
+        /* minutes until enough of the oldest minutes have left the window for this frame to fit */
         uint32_t cur = (now_sec / 60u) % MC_AIRTIME_MINUTES;
-        uint32_t used = s.used_ms;
+        uint64_t used = s.used_ms;
         uint8_t m = MC_AIRTIME_MINUTES;
         for (uint32_t k = 1; k <= MC_AIRTIME_MINUTES; k++) {
             used -= a->tx_ms[(cur + k) % MC_AIRTIME_MINUTES];
-            if (!(((float)used / (float)MS_PER_HOUR) * 100.0f > duty_percent)) {
+            if (used + frame_ms <= s.limit_ms) {
                 m = (uint8_t)k;
                 break;
             }

@@ -182,6 +182,27 @@ static int txq_add(mc_router_t *r, mc_tx_kind_t kind, const mc_header_t *h, cons
     return -1;
 }
 
+/* Airtime of every frame queued or on air and not yet booked: reserved against the transmit budget,
+ * so that frames queued together cannot cross the hour's limit between them. */
+static uint32_t queued_airtime_ms(mc_router_t *r)
+{
+    uint32_t sum = 0;
+    for (size_t i = 0; i < MC_TXQ_LEN; i++)
+        if (r->txq[i].used)
+            sum += mc_airtime_ms(&r->modem, r->txq[i].len);
+    return sum;
+}
+
+/* Budget check for one more frame of `len` bytes. */
+static bool budget_allows(mc_router_t *r, uint32_t now_s, size_t len)
+{
+    uint32_t need = mc_airtime_ms(&r->modem, (uint32_t)len) + queued_airtime_ms(r);
+    if (mc_airtime_budget(&r->air, now_s, need, true).allowed)
+        return true;
+    r->stats.tx_refused_budget++;
+    return false;
+}
+
 static void txq_remove(mc_router_t *r, int idx)
 {
     mc_wipe(&r->txq[idx], sizeof(r->txq[idx]));
@@ -236,13 +257,6 @@ static mc_status_t send_internal(mc_router_t *r, const send_args_t *a, mc_packet
         return MC_ERR_ARG;
     const uint32_t now = now_ms(r);
 
-    /* stock Router::send(): the duty cycle comes first */
-    mc_budget_state_t b = mc_airtime_budget(&r->air, now / 1000u, true);
-    if (!b.allowed) {
-        r->stats.tx_refused_budget++;
-        return MC_ERR_DUTY_CYCLE;
-    }
-
     const bool bcast = a->to == MC_BROADCAST;
     mc_data_mark_outgoing(a->d, r->cfg.ok_to_mqtt);
     uint8_t plain[MC_MAX_FRAME_LEN];
@@ -291,6 +305,12 @@ static mc_status_t send_internal(mc_router_t *r, const send_args_t *a, mc_packet
     int flen = mc_frame_build(&h, frame + MC_HEADER_LEN, enc_len, frame, sizeof(frame));
     if (flen < 0)
         return (mc_status_t)flen;
+
+    /* transmit budget: this frame's airtime must fit into the hour's duty cycle share */
+    if (!budget_allows(r, now / 1000u, (size_t)flen)) {
+        mc_wipe(frame, sizeof(frame));
+        return MC_ERR_DUTY_CYCLE;
+    }
 
     mc_pending_t *p = NULL;
     if (a->want_ack) {
@@ -381,11 +401,8 @@ static void perhaps_rebroadcast(mc_router_t *r, const mc_header_t *h, const uint
         return; /* directed to another relay */
     if (txq_find(r, h->from, h->id) >= 0)
         return;
-    mc_budget_state_t b = mc_airtime_budget(&r->air, now_sec(r), true);
-    if (!b.allowed) {
-        r->stats.tx_refused_budget++;
+    if (!budget_allows(r, now_sec(r), len))
         return;
-    }
     mc_header_t c = *h;
     c.hop_limit = (uint8_t)(h->hop_limit - 1u);
     c.relay_node = self_byte(r);
@@ -632,13 +649,10 @@ static void run_retransmissions(mc_router_t *r, uint32_t now)
             mc_wipe(p, sizeof(*p));
             emit(r, &ev);
         } else {
-            mc_budget_state_t b = mc_airtime_budget(&r->air, now / 1000u, true);
-            if (b.allowed) {
+            if (budget_allows(r, now / 1000u, p->len)) {
                 mc_header_t h;
                 mc_header_decode(p->frame, p->len, &h);
                 (void)txq_add(r, MC_TX_OWN, &h, p->frame, p->len, now + own_tx_delay(r), 0.0f);
-            } else {
-                r->stats.tx_refused_budget++;
             }
             p->retries_left--;
             p->next_ms = now + mc_router_retransmit_ms(r, p->len);
@@ -840,7 +854,7 @@ mc_status_t mc_router_send_nodeinfo(mc_router_t *r, mc_node_num_t to, uint8_t ch
 
 mc_budget_state_t mc_router_budget(mc_router_t *r)
 {
-    return mc_airtime_budget(&r->air, now_sec(r), false);
+    return mc_airtime_budget(&r->air, now_sec(r), 0, false);
 }
 
 void mc_router_wipe(mc_router_t *r)
