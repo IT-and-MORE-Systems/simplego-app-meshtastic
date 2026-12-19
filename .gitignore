@@ -1,0 +1,41 @@
+# Build output
+build/
+build-*/
+out/
+cmake-build-*/
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.elf
+*.bin
+*.map
+
+# Local configuration that may hold secrets or device data: never commit
+*.local
+*.local.json
+local_keys/
+captures/
+*.pcap
+*.pcapng
+sdkconfig
+sdkconfig.old
+
+# Reference harness work folder (fetched GPL sources and builds)
+tools/reference/work/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
