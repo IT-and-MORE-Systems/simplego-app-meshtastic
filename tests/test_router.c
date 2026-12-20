@@ -393,6 +393,57 @@ static void test_ack_wants_ack(void)
     kat("ACK of the ACK lost: five attempts, no event", "ACK attempts=5 B events=0 failed=0 pending B=0", ours);
 }
 
+/* A repeated duplicate: the ACK got lost, the sender repeats its direct message (hop_start == hop_limit). Stock answers
+ * it with a hop-0 ACK without want_ack, whatever hop limit the first ACK had (firmware 2.8.3
+ * src/mesh/NextHopRouter.cpp:165-175, `sendAckNak(..., p->channel, 0)`; the same call at 2.7.26 NextHopRouter.cpp:67-75). */
+static void test_duplicate_ack(void)
+{
+    fr_medium_init(&M, 1000);
+    fr_node_t *a = fr_add_node(&M, &N[0], 0x5a00001c, 95, NULL);
+    fr_node_t *b = fr_add_node(&M, &N[1], 0x5b000024, 96, NULL);
+    keys_for(a, 8);
+    keys_for(b, 9);
+    fr_link(&M, a, b, 10);
+    CHECK_EQ(mc_router_send_nodeinfo(&a->router, MC_BROADCAST, 0, true), MC_OK);
+    fr_run(&M, 30000);
+
+    /* a direct message of another port, so that B's first ACK is a plain one and has no retries of its own */
+    meshtastic_Data d;
+    memset(&d, 0, sizeof(d));
+    d.portnum = meshtastic_PortNum_PRIVATE_APP;
+    d.payload.size = 2;
+    memcpy(d.payload.bytes, "hi", 2);
+    M.tx_n = 0;
+    M.link[1][0] = false; /* B hears A, but A does not hear B: the first ACK is lost */
+    CHECK_EQ(mc_router_send(&a->router, b->router.cfg.node_num, 0, &d, true, NULL), MC_OK);
+    while (M.tx_n < 2)
+        fr_run(&M, 5);
+    fr_run(&M, 1500); /* the ACK is on air and lost */
+    M.link[1][0] = true; /* from now on the answer arrives */
+    fr_run(&M, 120000);
+
+    char ours[160];
+    int acks_b = 0, first = -1, second = -1;
+    for (int i = 0; i < M.tx_n; i++)
+        if (M.tx_node[i] == 1 && M.tx_hdr[i].to == a->router.cfg.node_num) {
+            if (acks_b++ == 0)
+                first = i;
+            else if (second < 0)
+                second = i;
+        }
+    CHECK(first >= 0 && second >= 0);
+    if (first < 0 || second < 0)
+        return;
+    snprintf(ours, sizeof(ours), "first ACK want_ack=%d hop_limit=%u", M.tx_hdr[first].want_ack, M.tx_hdr[first].hop_limit);
+    kat("repeated duplicate: the first ACK uses the response hop limit", "first ACK want_ack=0 hop_limit=2", ours);
+    snprintf(ours, sizeof(ours), "ch=0x%02x want_ack=%d hop_limit=%u hop_start=%u", M.tx_hdr[second].channel,
+             M.tx_hdr[second].want_ack, M.tx_hdr[second].hop_limit, M.tx_hdr[second].hop_start);
+    kat("repeated duplicate: the answer is a hop-0 ACK without want_ack (stock NextHopRouter.cpp:165-175)",
+        "ch=0x08 want_ack=0 hop_limit=0 hop_start=0", ours);
+    snprintf(ours, sizeof(ours), "ACKs from B=%d A delivered=%d pending A=%d", acks_b, a->ev_delivered, count_pending(a));
+    kat("repeated duplicate: one answer, and A is told", "ACKs from B=2 A delivered=1 pending A=0", ours);
+}
+
 static void test_wipe(void)
 {
     fr_medium_init(&M, 1000);
@@ -415,5 +466,6 @@ void suite_router(void)
     test_listen_before_talk();
     test_stock_frame();
     test_ack_wants_ack();
+    test_duplicate_ack();
     test_wipe();
 }

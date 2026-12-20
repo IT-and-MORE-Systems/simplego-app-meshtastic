@@ -587,8 +587,8 @@ void mc_router_rx(mc_router_t *r, const uint8_t *frame, size_t len, float snr, i
                 if (h.to == r->cfg.node_num) {
                     if (h.want_ack && try_decode(r, &h, frame + MC_HEADER_LEN, len - MC_HEADER_LEN, &d, &pki, &chidx) ==
                                           MC_OK)
-                        send_ack_nak(r, meshtastic_Routing_Error_NONE, h.from, h.id, pki ? 0 : chidx,
-                                     mc_router_response_hop_limit(r, &h), false);
+                        /* stock answers a repeated duplicate with a hop-0 ACK, never with want_ack */
+                        send_ack_nak(r, meshtastic_Routing_Error_NONE, h.from, h.id, pki ? 0 : chidx, 0, false);
                 } else {
                     perhaps_rebroadcast(r, &h, frame, len, snr);
                 }

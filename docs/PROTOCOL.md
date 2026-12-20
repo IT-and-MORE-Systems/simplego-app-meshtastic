@@ -74,7 +74,7 @@ No firmware code was copied into this repository. Paths are relative to the firm
 |---|---|---|---|
 | duplicate cache keyed by (sender, id), oldest entry replaced, 100 entries or more | `hist_*` in `mc_router.c` | `src/mesh/PacketHistory.cpp:66-220`, `src/mesh/mesh-pb-constants.h:135` | |
 | a duplicate cancels our queued relay of it (CLIENT role) | `cancel_relay` | `src/mesh/FloodingRouter.cpp:128-174` | |
-| a duplicate repeated by its original sender (hop_start == hop_limit) is handled again if nothing is queued | `mc_router_rx` | `src/mesh/FloodingRouter.cpp:50-58`, `src/mesh/NextHopRouter.cpp:165-175` | |
+| a duplicate repeated by its original sender (hop_start == hop_limit) is handled again if nothing is queued; a want_ack packet to us is answered with a hop-0 ACK without want_ack, not with the response hop limit | `mc_router_rx` | `src/mesh/FloodingRouter.cpp:50-58`, `src/mesh/NextHopRouter.cpp:165-175` | |
 | a copy with more hops left replaces the queued relay | `mc_router_rx` | `src/mesh/FloodingRouter.cpp:69-103` | |
 | rebroadcast when not to us, not from us, hop_limit > 0, id != 0, and next_hop is 0 or us; ciphertext unchanged, hop_limit - 1, relay_node = us | `perhaps_rebroadcast` | `src/mesh/NextHopRouter.cpp:247-300`, `:30-75` (opaque frames) | |
 | CLIENT role always decrements the hop limit | `perhaps_rebroadcast` | `src/mesh/Router.cpp:259-274` | |
@@ -114,6 +114,7 @@ No firmware code was copied into this repository. Paths are relative to the firm
 | Topic | Stock | mesh_core | Why |
 |---|---|---|---|
 | transmit budget | a frame is refused only while the hour's share already used is above the duty cycle (`Router.h:139`), so the last frame let through may end above it (by up to one frame, 2.2 s on LongFast) | a frame is refused when its own airtime, plus the airtime of frames already queued, would take the share above the duty cycle; no frame ever crosses it | we drive the radio ourselves and are responsible for EU868 compliance (869.40-869.65 MHz: at most 10 % per hour) |
+| answer to a repeated duplicate that the original refused | 2.8.3 replays the NAK it recorded for the refused request (`Router::refusalFor`, `src/mesh/Router.cpp:434-463`, used at `NextHopRouter.cpp:173`); 2.7.26 always sends the ACK | always the hop-0 ACK; mesh_core records no refusals (a packet it cannot read gets its NAK once, from the receive path) | no refusing modules here; the NAK for an unreadable packet is not repeated |
 | events for the ACK of an ACK | the routing packet reaches the phone like any other | the retries of our ACK and the ACK of that ACK raise no `MC_EVT_DELIVERED` or `MC_EVT_FAILED`; those events stay for the application's own packets | an application tracks its own ids; the internal bookkeeping would only add noise |
 | OK to MQTT | user setting, often on | off unless the host turns it on | privacy default |
 | User.macaddr in NodeInfo | the device MAC | zero | no hardware identifier on air |
