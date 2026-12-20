@@ -64,6 +64,7 @@ typedef struct mc_pending {
     mc_node_num_t to;
     mc_packet_id_t id;
     uint8_t retries_left;
+    bool quiet; /* an ACK of ours that asked for an ACK itself: retried like any want_ack packet, no event */
     uint32_t next_ms;
     uint16_t len;
     uint8_t frame[MC_MAX_FRAME_LEN];

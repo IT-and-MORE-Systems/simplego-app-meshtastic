@@ -89,6 +89,7 @@ No firmware code was copied into this repository. Paths are relative to the firm
 | pending timers move on by the airtime of every frame heard or sent | `pending_extend` | `src/mesh/ReliableRouter.cpp:52-56`, `:105-109` | |
 | implicit ACK: our own packet heard relayed ends the retries | `mc_router_rx` | `src/mesh/ReliableRouter.cpp:66-92` | |
 | ACK to want_ack packets for us; hop limit for the answer from the hops used | `handle_decoded`, `mc_router_response_hop_limit` | `src/mesh/ReliableRouter.cpp:126-165`, `src/modules/RoutingModule.cpp:64-81` | |
+| the ACK of a text DM (decoded `TEXT_MESSAGE_APP` or `TEXT_MESSAGE_COMPRESSED_APP`, to us, want_ack set; a reply_id does not change it) is itself sent with want_ack and the usual response hop limit; it is retried like any want_ack unicast (5 attempts); the ACK of that ACK is the hop-0 ACK without want_ack; any other port keeps the plain ACK | `handle_decoded`, `send_ack_nak`, `send_internal` | `src/mesh/ReliableRouter.cpp:131-141` (the branch), `:318-345` (`shouldSuccessAckWithWantAck`), `:38-47` (retry bookkeeping), `src/modules/RoutingModule.cpp:50-62` (`ackWantsAck`), `src/mesh/NextHopRouter.h:115` (5 attempts) | no; header values captured from two stock 2.7.26 nodes (`test_ack_wants_ack`) |
 | NAK NO_CHANNEL (or PKI_UNKNOWN_PUBKEY) for a want_ack packet to us we cannot read | `mc_router_rx` | `src/mesh/ReliableRouter.cpp:155-163` | |
 | NodeInfo want_response is answered at most every 30 minutes and only below 40 % channel use | `maybe_reply_nodeinfo` | `src/modules/NodeInfoModule.cpp:143-170`, `src/airtime.h:230` | |
 | node list: last heard, SNR, RSSI, hops away = hop_start - hop_limit | `mc_nodes_heard` | `src/mesh/NodeDB.cpp` (updateFrom) | |
@@ -113,6 +114,7 @@ No firmware code was copied into this repository. Paths are relative to the firm
 | Topic | Stock | mesh_core | Why |
 |---|---|---|---|
 | transmit budget | a frame is refused only while the hour's share already used is above the duty cycle (`Router.h:139`), so the last frame let through may end above it (by up to one frame, 2.2 s on LongFast) | a frame is refused when its own airtime, plus the airtime of frames already queued, would take the share above the duty cycle; no frame ever crosses it | we drive the radio ourselves and are responsible for EU868 compliance (869.40-869.65 MHz: at most 10 % per hour) |
+| events for the ACK of an ACK | the routing packet reaches the phone like any other | the retries of our ACK and the ACK of that ACK raise no `MC_EVT_DELIVERED` or `MC_EVT_FAILED`; those events stay for the application's own packets | an application tracks its own ids; the internal bookkeeping would only add noise |
 | OK to MQTT | user setting, often on | off unless the host turns it on | privacy default |
 | User.macaddr in NodeInfo | the device MAC | zero | no hardware identifier on air |
 | minutes until a send is allowed again | `getSilentMinutes` walks the ring as if the index were an age (the firmware notes this) | counts from the oldest minute | it is only shown to the user |

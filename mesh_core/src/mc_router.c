@@ -317,7 +317,8 @@ static mc_status_t send_internal(mc_router_t *r, const send_args_t *a, mc_packet
         for (size_t i = 0; i < MC_PENDING_LEN && !p; i++)
             if (!r->pending[i].used)
                 p = &r->pending[i];
-        if (!p)
+        /* an ACK is sent even when no slot is left to retry it */
+        if (!p && a->kind != MC_TX_ACK)
             return MC_ERR_QUEUE_FULL;
     }
     int q = txq_add(r, a->kind, &h, frame, (size_t)flen, now + own_tx_delay(r), 0.0f);
@@ -331,6 +332,7 @@ static mc_status_t send_internal(mc_router_t *r, const send_args_t *a, mc_packet
         p->used = true;
         p->to = h.to;
         p->id = h.id;
+        p->quiet = a->kind == MC_TX_ACK;
         p->retries_left = (uint8_t)((bcast ? MC_ATTEMPTS_BROADCAST : MC_ATTEMPTS_DM) - 1u);
         p->len = (uint16_t)flen;
         memcpy(p->frame, frame, (size_t)flen);
@@ -342,12 +344,12 @@ static mc_status_t send_internal(mc_router_t *r, const send_args_t *a, mc_packet
 }
 
 static void send_ack_nak(mc_router_t *r, meshtastic_Routing_Error err, mc_node_num_t to, mc_packet_id_t request_id,
-                         int channel_index, uint8_t hop_limit)
+                         int channel_index, uint8_t hop_limit, bool ack_wants_ack)
 {
     meshtastic_Data d;
     if (mc_data_routing(&d, err, request_id) != MC_OK)
         return;
-    send_args_t a = {to, (uint8_t)(channel_index < 0 ? 0 : channel_index), &d, false, hop_limit, MC_TX_ACK};
+    send_args_t a = {to, (uint8_t)(channel_index < 0 ? 0 : channel_index), &d, ack_wants_ack, hop_limit, MC_TX_ACK};
     (void)send_internal(r, &a, NULL);
 }
 
@@ -465,7 +467,9 @@ static void handle_decoded(mc_router_t *r, const mc_header_t *h, meshtastic_Data
         if (mc_data_get_routing(d, &rt) == MC_OK && rt.which_variant == meshtastic_Routing_error_reason_tag)
             err = rt.error_reason;
         mc_pending_t *p = pending_find(r, d->request_id);
-        if (p) {
+        if (p && p->quiet) {
+            mc_wipe(p, sizeof(*p)); /* the ACK of our ACK: stops its retries, nothing to report */
+        } else if (p) {
             mc_event_t ev;
             memset(&ev, 0, sizeof(ev));
             ev.type = err == meshtastic_Routing_Error_NONE ? MC_EVT_DELIVERED : MC_EVT_FAILED;
@@ -486,11 +490,16 @@ static void handle_decoded(mc_router_t *r, const mc_header_t *h, meshtastic_Data
 
     /* answer want_ack */
     if (to_us && h->want_ack) {
-        if (!d->request_id && !d->reply_id)
+        if (d->portnum == meshtastic_PortNum_TEXT_MESSAGE_APP ||
+            d->portnum == meshtastic_PortNum_TEXT_MESSAGE_COMPRESSED_APP)
+            /* a text DM that asked for an ACK gets an ACK that asks for one itself, replies included */
             send_ack_nak(r, meshtastic_Routing_Error_NONE, h->from, h->id, pki ? 0 : chidx,
-                         mc_router_response_hop_limit(r, h));
+                         mc_router_response_hop_limit(r, h), true);
+        else if (!d->request_id && !d->reply_id)
+            send_ack_nak(r, meshtastic_Routing_Error_NONE, h->from, h->id, pki ? 0 : chidx,
+                         mc_router_response_hop_limit(r, h), false);
         else if (mc_header_hops_away(h) == 0 || h->next_hop != MC_NO_NEXT_HOP)
-            send_ack_nak(r, meshtastic_Routing_Error_NONE, h->from, h->id, pki ? 0 : chidx, 0);
+            send_ack_nak(r, meshtastic_Routing_Error_NONE, h->from, h->id, pki ? 0 : chidx, 0, false);
     }
 
     if (d->portnum == meshtastic_PortNum_NODEINFO_APP) {
@@ -579,7 +588,7 @@ void mc_router_rx(mc_router_t *r, const uint8_t *frame, size_t len, float snr, i
                     if (h.want_ack && try_decode(r, &h, frame + MC_HEADER_LEN, len - MC_HEADER_LEN, &d, &pki, &chidx) ==
                                           MC_OK)
                         send_ack_nak(r, meshtastic_Routing_Error_NONE, h.from, h.id, pki ? 0 : chidx,
-                                     mc_router_response_hop_limit(r, &h));
+                                     mc_router_response_hop_limit(r, &h), false);
                 } else {
                     perhaps_rebroadcast(r, &h, frame, len, snr);
                 }
@@ -603,7 +612,7 @@ void mc_router_rx(mc_router_t *r, const uint8_t *frame, size_t len, float snr, i
             meshtastic_Routing_Error err = (h.channel == 0 && (!src || !src->has_public_key))
                                                ? meshtastic_Routing_Error_PKI_UNKNOWN_PUBKEY
                                                : meshtastic_Routing_Error_NO_CHANNEL;
-            send_ack_nak(r, err, h.from, h.id, 0, mc_router_response_hop_limit(r, &h));
+            send_ack_nak(r, err, h.from, h.id, 0, mc_router_response_hop_limit(r, &h), false);
         }
     }
     perhaps_rebroadcast(r, &h, frame, len, snr);
@@ -639,6 +648,8 @@ static void run_retransmissions(mc_router_t *r, uint32_t now)
                       r->txq[r->tx_current].hdr.from == r->cfg.node_num;
         if (on_air || txq_find(r, r->cfg.node_num, p->id) >= 0) {
             p->next_ms = now + mc_router_retransmit_ms(r, p->len);
+        } else if (p->retries_left == 0 && p->quiet) {
+            mc_wipe(p, sizeof(*p));
         } else if (p->retries_left == 0) {
             mc_event_t ev;
             memset(&ev, 0, sizeof(ev));

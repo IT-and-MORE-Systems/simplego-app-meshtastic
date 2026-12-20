@@ -12,6 +12,7 @@
 #define FR_MAX_NODES 8
 #define FR_NODE_CAP 32
 #define FR_HISTORY_CAP 100
+#define FR_TX_LOG 64
 
 struct fr_medium;
 
@@ -48,6 +49,10 @@ typedef struct fr_medium {
     uint32_t now;
     mc_clock_ops_t clock;
     int frames_on_air;
+    /* every frame put on air, in order: its decoded header and the index of the sender */
+    mc_header_t tx_hdr[FR_TX_LOG];
+    int tx_node[FR_TX_LOG];
+    int tx_n;
 } fr_medium_t;
 
 void fr_medium_init(fr_medium_t *m, uint32_t start_ms);

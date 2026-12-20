@@ -18,6 +18,10 @@ static int fr_transmit(void *ctx, const uint8_t *frame, size_t len)
     n->tx_end = n->m->now + mc_airtime_ms(&n->router.modem, (uint32_t)len);
     n->tx_count++;
     n->m->frames_on_air++;
+    if (n->m->tx_n < FR_TX_LOG) {
+        (void)mc_header_decode(frame, len, &n->m->tx_hdr[n->m->tx_n]);
+        n->m->tx_node[n->m->tx_n++] = n->idx;
+    }
     return 0;
 }
 

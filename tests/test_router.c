@@ -2,7 +2,8 @@
  * Copyright (c) 2026 IT and More Systems (SimpleGo)
  * Mesh logic on the fake radio: duplicate suppression, hop limit, relay cancelling, want_ack with
  * retries, implicit ACK, PKI direct messages with ACK, NodeInfo, the transmit budget, listen before
- * talk, and a stock packet fed through the whole receive path. */
+ * talk, the ACK of a text DM asking for an ACK itself, and a stock packet fed through the whole receive
+ * path. */
 #include "fake_radio.h"
 #include "vectors/reference_vectors.h"
 
@@ -286,6 +287,112 @@ static void test_stock_frame(void)
     CHECK(n && n->hops_away == 0 && n->snr == 6.0f);
 }
 
+/* "<from>-><to> ch=0x.. want_ack=. hop_limit=. hop_start=. relay=0x.. next_hop=0x.." for a logged frame */
+static void hdr_str(const mc_header_t *h, char *out, size_t cap)
+{
+    snprintf(out, cap, "%08x->%08x ch=0x%02x want_ack=%d hop_limit=%u hop_start=%u relay=0x%02x next_hop=0x%02x",
+             (unsigned)h->from, (unsigned)h->to, h->channel, h->want_ack, h->hop_limit, h->hop_start, h->relay_node,
+             h->next_hop);
+}
+
+static int count_pending(const fr_node_t *n)
+{
+    int c = 0;
+    for (size_t i = 0; i < MC_PENDING_LEN; i++)
+        c += n->router.pending[i].used;
+    return c;
+}
+
+/* Two stock 2.7.26 (Heltec V1) nodes on the bench, 2026-12-19, LongFast default channel, hop limit 3. Their node
+ * numbers are replaced here by 0x5a00001c (A) and 0x5b000024 (B); the last bytes, which are the relay bytes 0x1c and
+ * 0x24, are the real ones. A text DM with want_ack went A -> B as PKI; the debug log of B and of A showed
+ *   DM:        A -> B WantAck=1 HopLim=3 Ch=0x0 hopStart=3 relay=0x1c           (no next_hop)
+ *   ACK:       B -> A WantAck=1 HopLim=2 Ch=0x8 hopStart=2 relay=0x24           (the ACK asks for an ACK)
+ *   ACK of it: A -> B WantAck=0 HopLim=0 Ch=0x8 (hop_start 0, so relay and next_hop read as 0)
+ * Stock rule: firmware 2.8.3 src/mesh/ReliableRouter.cpp:131-141 and :318-345 (shouldSuccessAckWithWantAck). */
+static void test_ack_wants_ack(void)
+{
+    fr_medium_init(&M, 1000);
+    fr_node_t *a = fr_add_node(&M, &N[0], 0x5a00001c, 91, NULL);
+    fr_node_t *b = fr_add_node(&M, &N[1], 0x5b000024, 92, NULL);
+    keys_for(a, 6);
+    keys_for(b, 7);
+    fr_link(&M, a, b, 10);
+    CHECK_EQ(mc_router_send_nodeinfo(&a->router, MC_BROADCAST, 0, true), MC_OK);
+    fr_run(&M, 30000);
+    const mc_node_t *bn = mc_nodes_find(&a->router.nodes, b->router.cfg.node_num);
+    CHECK(bn && bn->has_public_key);
+
+    /* 1. text DM with want_ack: DM, ACK that asks for an ACK, ACK of that ACK */
+    M.tx_n = 0;
+    int adel = a->ev_delivered, bdel = b->ev_delivered;
+    CHECK_EQ(mc_router_send_text(&a->router, b->router.cfg.node_num, 0, "apps03 dm a1", true, NULL), MC_OK);
+    fr_run(&M, 60000);
+    CHECK_EQ(M.tx_n, 3);
+    char ours[160];
+    hdr_str(&M.tx_hdr[0], ours, sizeof(ours));
+    kat("text DM A->B: header of the DM", "5a00001c->5b000024 ch=0x00 want_ack=1 hop_limit=3 hop_start=3 relay=0x1c next_hop=0x00",
+        ours);
+    hdr_str(&M.tx_hdr[1], ours, sizeof(ours));
+    kat("text DM: the ACK asks for an ACK itself (stock ReliableRouter.cpp:318-345)",
+        "5b000024->5a00001c ch=0x08 want_ack=1 hop_limit=2 hop_start=2 relay=0x24 next_hop=0x00", ours);
+    hdr_str(&M.tx_hdr[2], ours, sizeof(ours));
+    kat("text DM: the ACK of the ACK is a hop-0 ACK without want_ack",
+        "5a00001c->5b000024 ch=0x08 want_ack=0 hop_limit=0 hop_start=0 relay=0x00 next_hop=0x00", ours);
+    snprintf(ours, sizeof(ours), "A delivered=%d B events=%d pending A=%d B=%d", a->ev_delivered - adel,
+             b->ev_delivered - bdel, count_pending(a), count_pending(b));
+    kat("text DM: A is told once, the ACK of the ACK stops B's retries silently", "A delivered=1 B events=0 pending A=0 B=0",
+        ours);
+
+    /* 2. a reply (reply_id set) is a text too: its ACK asks for an ACK */
+    meshtastic_Data d;
+    CHECK_EQ(mc_data_reaction(&d, "\xF0\x9F\x91\x8D", 0x1234), MC_OK);
+    M.tx_n = 0;
+    CHECK_EQ(mc_router_send(&a->router, b->router.cfg.node_num, 0, &d, true, NULL), MC_OK);
+    fr_run(&M, 60000);
+    CHECK_EQ(M.tx_n, 3);
+    snprintf(ours, sizeof(ours), "ACK want_ack=%d hop_limit=%u", M.tx_hdr[1].want_ack, M.tx_hdr[1].hop_limit);
+    kat("text DM with reply_id: the ACK asks for an ACK", "ACK want_ack=1 hop_limit=2", ours);
+
+    /* 3. a direct message of another port gets a plain ACK */
+    memset(&d, 0, sizeof(d));
+    d.portnum = meshtastic_PortNum_PRIVATE_APP;
+    d.payload.size = 2;
+    memcpy(d.payload.bytes, "hi", 2);
+    M.tx_n = 0;
+    CHECK_EQ(mc_router_send(&a->router, b->router.cfg.node_num, 0, &d, true, NULL), MC_OK);
+    fr_run(&M, 60000);
+    CHECK_EQ(M.tx_n, 2);
+    snprintf(ours, sizeof(ours), "ACK want_ack=%d hop_limit=%u frames=%d", M.tx_hdr[1].want_ack, M.tx_hdr[1].hop_limit,
+             M.tx_n);
+    kat("direct message of another port: plain ACK", "ACK want_ack=0 hop_limit=2 frames=2", ours);
+
+    /* 4. a broadcast text with want_ack is not answered at all */
+    M.tx_n = 0;
+    CHECK_EQ(mc_router_send_text(&a->router, MC_BROADCAST, 0, "apps03 ch a1", true, NULL), MC_OK);
+    fr_run(&M, 60000);
+    int from_b = 0;
+    for (int i = 0; i < M.tx_n; i++)
+        from_b += M.tx_node[i] == 1 && M.tx_hdr[i].to == a->router.cfg.node_num;
+    CHECK_EQ(from_b, 0);
+
+    /* 5. the ACK of the ACK is lost: B repeats its ACK like any want_ack packet (5 attempts), then stops quietly */
+    M.tx_n = 0;
+    bdel = b->ev_delivered;
+    int bfail = b->ev_failed;
+    CHECK_EQ(mc_router_send_text(&a->router, b->router.cfg.node_num, 0, "apps03 dm a2", true, NULL), MC_OK);
+    while (M.tx_n < 2)
+        fr_run(&M, 5);
+    M.link[0][1] = false; /* nothing A sends reaches B any more: the ACK of the ACK is lost */
+    fr_run(&M, 300000);
+    int acks = 0;
+    for (int i = 0; i < M.tx_n; i++)
+        acks += M.tx_node[i] == 1 && M.tx_hdr[i].want_ack;
+    snprintf(ours, sizeof(ours), "ACK attempts=%d B events=%d failed=%d pending B=%d", acks, b->ev_delivered - bdel,
+             b->ev_failed - bfail, count_pending(b));
+    kat("ACK of the ACK lost: five attempts, no event", "ACK attempts=5 B events=0 failed=0 pending B=0", ours);
+}
+
 static void test_wipe(void)
 {
     fr_medium_init(&M, 1000);
@@ -307,5 +414,6 @@ void suite_router(void)
     test_budget();
     test_listen_before_talk();
     test_stock_frame();
+    test_ack_wants_ack();
     test_wipe();
 }
